@@ -1,16 +1,5 @@
 import AppKit
-import Observation
 import SwiftUI
-
-@MainActor
-@Observable
-final class OverlayModel {
-    var guidance: Guidance?
-
-    /// Shown in the card's place while there is no card: what the hotkey is
-    /// doing, or why it produced nothing.
-    var status: String?
-}
 
 @MainActor
 final class OverlayController {
@@ -83,7 +72,7 @@ final class OverlayController {
         guard let screen = NSScreen.main else { return }
 
         panel.contentView?.layoutSubtreeIfNeeded()
-        let size = panel.contentView?.fittingSize ?? NSSize(width: 320, height: 160)
+        let size = panel.contentView?.fittingSize ?? NSSize(width: 340, height: 160)
         panel.setContentSize(size)
 
         let margin: CGFloat = 16
