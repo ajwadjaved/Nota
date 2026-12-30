@@ -186,7 +186,16 @@ final class GuidanceEngine {
         lastBrief = brief
 
         // Already answered this exact screen, or answering it now.
-        guard brief.fingerprint != handled else { return }
+        if brief.fingerprint == handled {
+            // The screen changed and changed back before the timer fired, so the
+            // armed run describes text that is no longer there.
+            if pending != nil {
+                work?.cancel()
+                pending = nil
+                if phase == .waiting { setPhase(.idle) }
+            }
+            return
+        }
         // The settle timer is already armed for this exact text; re-arming it
         // here would mean an unchanging screen never reaches the model at all.
         guard brief.fingerprint != pending?.fingerprint else { return }
@@ -311,6 +320,12 @@ final class GuidanceEngine {
         handled = brief.fingerprint
         pending = nil
         guidanceDuration = nil
+
+        // A cancelled run never answered, so the same screen must be allowed
+        // another go, for example after a quick switch to another app and back.
+        defer {
+            if Task.isCancelled, handled == brief.fingerprint { handled = nil }
+        }
 
         do {
             setPhase(.triaging)

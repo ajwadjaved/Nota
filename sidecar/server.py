@@ -80,6 +80,16 @@ class Handler(BaseHTTPRequestHandler):
 
         system, max_tokens = route
 
+        # Loopback is not private from the browser: any web page can post to it.
+        # Requiring JSON forces a preflight the server never grants, and the
+        # Host check stops a rebound DNS name from reaching it.
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
+        kind = (self.headers.get("Content-Type") or "").split(";")[0].strip()
+        if host not in ("127.0.0.1", "localhost") or kind != "application/json":
+            self.close_connection = True
+            self._send(403, {"error": "forbidden"})
+            return
+
         try:
             brief = self._read_json()
         except ValueError as error:

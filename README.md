@@ -6,6 +6,9 @@
 
 </div>
 
+An early take on screen-aware help, written in September 2026, months before
+OpenAI announced Skydive. Nota only advises, and it runs entirely on your Mac.
+
 ```
   you, at 16:04                              Nota, top-right of your screen
   ────────────────────────────               ─────────────────────────────────
