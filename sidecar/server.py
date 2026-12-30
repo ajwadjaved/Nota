@@ -25,6 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import prompt as prompt_module
+import rules
 from backend import make_backend
 
 HOST = "127.0.0.1"
@@ -108,6 +109,11 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         brief["text"] = text[:MAX_TEXT_CHARS]
+
+        known = rules.answer(brief["text"]) if self.path == "/guidance" else None
+        if known:
+            self._send(200, {**known, "elapsedMs": 0})
+            return
 
         started = time.monotonic()
         try:

@@ -16,3 +16,4 @@ jobs:
               CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM="" build
           done
       - run: python3 sidecar/test_prompt.py
+      - run: cd sidecar && python3 test_rules.py
