@@ -13,9 +13,19 @@ entirely on your Mac. An early take on OpenAI's Skydive.
 
 ## What it does
 
-![The Nota playground: terminal output on the left, the note on the right](docs/playground.png)
+**A rejected push**
 
-<sub>The playground with example output.</sub>
+![A rejected git push and the note explaining how to fix it](docs/example-git.png)
+
+**A Python traceback**
+
+![A KeyError traceback and the note pointing at the misspelled column](docs/example-python.png)
+
+**A broken Excel formula**
+
+![A #REF! error in a VLOOKUP and the note naming the wrong column number](docs/example-excel.png)
+
+<sub>The browser playground with example notes.</sub>
 
 - **Notices** when something on screen has gone wrong, with no prompt from you.
 - **Explains** what it is, in a small card beside your work.

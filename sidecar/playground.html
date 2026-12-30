@@ -56,7 +56,7 @@
 <script>
   const examples = {
     terminal: ['Ghostty', "$ git push origin main\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs\nhint: Updates were rejected because the remote contains work that you do\nhint: not have locally. Use 'git pull' before pushing again."],
-    excel: ['Microsoft Excel', 'Cell D14\nFormula: =SUM(#REF!)\nValue: #REF!'],
+    excel: ['Microsoft Excel', 'Workbook: Q3-Budget, sheet Orders\nCell F2\nFormula: =VLOOKUP(B2, Prices!A:B, 3, FALSE) * D2\nValue: #REF!\n\nSheet Prices\n  A: Product    B: Unit price'],
   };
   const $ = (id) => document.getElementById(id);
   let app = 'Terminal';
