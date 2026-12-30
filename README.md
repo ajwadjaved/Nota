@@ -38,11 +38,11 @@ to ignore.
 
 ## Status
 
-A working prototype for two apps.
+A working prototype for terminals and spreadsheets.
 
 | | |
 | --- | --- |
-| **Watches** | Ghostty and Excel, via the Accessibility API and AppleScript |
+| **Watches** | Ghostty, Terminal, iTerm2 and Excel, via the Accessibility API and AppleScript |
 | **Decides** | Apple Foundation Models, 0.4-0.8 s, 8/8 correct on the measured screens |
 | **Runs** | On-device, with no token cost |
 

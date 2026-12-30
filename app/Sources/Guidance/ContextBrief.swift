@@ -69,21 +69,22 @@ struct ContextBrief: Equatable {
 extension ContextBrief {
     /// Apps the prototype will act on.
     ///
-    /// Chosen empirically rather than by taste: these two are the ones that
-    /// hand over real text. Browsers and Teams expose a focused element with
+    /// Chosen empirically rather than by taste: these are the ones that hand
+    /// over real text. Browsers and Teams expose a focused element with
     /// nothing in it, so they would burn a model call to describe an empty
     /// room. They come back once the OCR path exists.
-    static let supportedBundleIDs: Set<String> = [
+    static let terminalBundleIDs: Set<String> = [
         "com.mitchellh.ghostty",
-        "com.microsoft.Excel",
+        "com.apple.Terminal",
+        "com.googlecode.iterm2",
     ]
 
+    static let supportedBundleIDs: Set<String> = terminalBundleIDs.union(["com.microsoft.Excel"])
+
     static func kind(for bundleID: String?) -> ContextKind? {
-        switch bundleID {
-        case "com.mitchellh.ghostty": return .terminal
-        case "com.microsoft.Excel": return .spreadsheet
-        default: return nil
-        }
+        guard let bundleID else { return nil }
+        if terminalBundleIDs.contains(bundleID) { return .terminal }
+        return bundleID == "com.microsoft.Excel" ? .spreadsheet : nil
     }
 
     /// Terminal buffers arrive whole. A long build log would blow the context
