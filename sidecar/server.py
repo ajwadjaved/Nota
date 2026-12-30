@@ -22,6 +22,7 @@ import os
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import prompt as prompt_module
 from backend import make_backend
@@ -42,6 +43,9 @@ MAX_TEXT_CHARS = 8_000
 
 BACKEND = None
 
+# A small page for trying the writer without the menu bar app.
+PLAYGROUND = Path(__file__).with_name("playground.html")
+
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -55,7 +59,9 @@ class Handler(BaseHTTPRequestHandler):
     # MARK: - Routing
 
     def do_GET(self) -> None:
-        if self.path == "/health":
+        if self.path == "/":
+            self._send_bytes(200, "text/html; charset=utf-8", PLAYGROUND.read_bytes())
+        elif self.path == "/health":
             self._send(
                 200,
                 {
@@ -155,9 +161,11 @@ class Handler(BaseHTTPRequestHandler):
         return body
 
     def _send(self, status: int, payload: dict) -> None:
-        encoded = json.dumps(payload).encode()
+        self._send_bytes(status, "application/json", json.dumps(payload).encode())
+
+    def _send_bytes(self, status: int, kind: str, encoded: bytes) -> None:
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(encoded)))
         self.end_headers()
         self.wfile.write(encoded)

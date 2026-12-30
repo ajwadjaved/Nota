@@ -13,19 +13,9 @@ entirely on your Mac. An early take on OpenAI's Skydive.
 
 ## What it does
 
-```
-  you, at 16:04                              Nota, top-right of your screen
-  ────────────────────────────               ─────────────────────────────────
-  D14 just went red and you                 ╭───────────────────────────────╮
-  have no idea why. The formula             │  Fix the #REF! error in D14   │
-  looks fine. You start opening             │  Microsoft Excel · Q3-Budget  │
-  sheets to find out what moved.            │                               │
-                                            │  ✔  D14 points at Sheet2!B7,  │
-                                            │     which no longer exists    │
-                                            │  ○  Repoint it at the renamed │
-                                            │     Costs range               │
-                                            ╰───────────────────────────────╯
-```
+![The Nota playground: terminal output on the left, the note on the right](docs/playground.png)
+
+<sub>The playground with example output.</sub>
 
 - **Notices** when something on screen has gone wrong, with no prompt from you.
 - **Explains** what it is, in a small card beside your work.
@@ -62,6 +52,16 @@ Spotlight and Launchpad like any other app, and Settings (Cmd-comma) has a
 launch-at-login toggle.
 
 `./uninstall.sh` removes it and resets the privacy grants.
+
+## Try it in the browser
+
+```sh
+./sidecar/setup.sh   # once
+./sidecar/run.sh     # then open http://127.0.0.1:8765
+```
+
+Paste an error and the local model writes the note. `./sidecar/run.sh --stub`
+checks the page without downloading weights.
 
 ## Requirements
 

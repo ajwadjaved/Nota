@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nota playground</title>
+<style>
+  :root { --ink: #2b1b2e; --muted: #75657a; --paper: #f8f3f5; --line: #e8dbe2; --berry: #c2346b; --tint: #fbeaf1; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; padding: 40px 24px; }
+  main { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 30px; letter-spacing: -0.02em; }
+  header p { color: var(--muted); margin: 4px 0 28px; }
+  .columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+  @media (max-width: 720px) { .columns { grid-template-columns: 1fr; } }
+  textarea { width: 100%; min-height: 250px; resize: vertical; border: 0; border-radius: 16px; padding: 18px; background: var(--ink); color: #f6e9f0; font: 13px/1.6 ui-monospace, Menlo, monospace; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button { font: inherit; font-weight: 600; border-radius: 999px; padding: 8px 18px; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  button.primary { margin-left: auto; border-color: var(--berry); background: var(--berry); color: #fff; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  :focus-visible { outline: 2px solid var(--berry); outline-offset: 2px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 12px 32px rgba(43, 27, 46, 0.12); }
+  .from { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; margin-bottom: 14px; }
+  .mark { width: 20px; height: 20px; border-radius: 6px; background: var(--berry); color: #fff; display: grid; place-items: center; }
+  .source { margin-left: auto; font-weight: 400; color: var(--muted); }
+  h2 { font-size: 17px; line-height: 1.3; }
+  .diagnosis { color: var(--muted); margin-top: 6px; }
+  ol { list-style: none; padding: 0; margin-top: 14px; counter-reset: step; }
+  li { display: flex; gap: 10px; margin-top: 10px; counter-increment: step; }
+  li::before { content: counter(step); flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--tint); color: var(--berry); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Nota</h1>
+    <p>Paste what is on your screen and get the note Nota would write. It runs on your Mac.</p>
+  </header>
+  <div class="columns">
+    <section>
+      <textarea id="screen" aria-label="Screen text" placeholder="Paste an error or a few lines of terminal output"></textarea>
+      <div class="actions">
+        <button type="button" data-example="terminal">Terminal example</button>
+        <button type="button" data-example="excel">Excel example</button>
+        <button type="button" class="primary" id="write">Write the note</button>
+      </div>
+    </section>
+    <section class="card" aria-live="polite">
+      <div class="from"><span class="mark">N</span>Nota<span class="source" id="source"></span></div>
+      <h2 id="title">Nothing to say yet</h2>
+      <p class="diagnosis" id="diagnosis">Paste some screen text, or try an example.</p>
+      <ol id="steps"></ol>
+    </section>
+  </div>
+</main>
+<script>
+  const examples = {
+    terminal: ['Ghostty', '$ xcodebuild -scheme Notta build\nxcodebuild: error: The project named "Nota" does not contain a scheme named "Notta".'],
+    excel: ['Microsoft Excel', 'Cell D14\nFormula: =SUM(#REF!)\nValue: #REF!'],
+  };
+  const $ = (id) => document.getElementById(id);
+  let app = 'Terminal';
+
+  const show = (title, diagnosis, steps = [], source = '') => {
+    $('title').textContent = title;
+    $('diagnosis').textContent = diagnosis;
+    $('source').textContent = source;
+    $('steps').replaceChildren(...steps.map((step) => Object.assign(document.createElement('li'), { textContent: step })));
+  };
+
+  document.querySelectorAll('[data-example]').forEach((button) => {
+    button.addEventListener('click', () => {
+      [app, $('screen').value] = examples[button.dataset.example];
+    });
+  });
+
+  $('write').addEventListener('click', async () => {
+    const text = $('screen').value.trim();
+    if (!text) return show('Nothing to read', 'Paste some screen text first.');
+    $('write').disabled = true;
+    show('Reading…', 'The local model is writing.');
+    try {
+      const response = await fetch('/guidance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ appName: app, text }),
+      });
+      const note = await response.json();
+      if (!response.ok) throw new Error(note.error);
+      show(note.title, note.diagnosis, note.steps, app);
+    } catch (error) {
+      show('No note this time', error.message);
+    } finally {
+      $('write').disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
